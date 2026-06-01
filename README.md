@@ -4,7 +4,7 @@ Hand Catch is a small webcam game made with React and MediaPipe hand tracking.
 Your index finger controls the puck. Catch the falling targets before they leave
 the stage.
 
-This project started from the Hand Puck template, then adds a simple game loop,
+This project builds on a simple hand-tracking puck idea, then adds a game loop,
 score, timer, falling targets, and a few easy places to customize the game.
 
 ![Hand Catch game with higher score and streak](./public/screenshots/hand-catch-high-score.png)
@@ -351,13 +351,13 @@ src/hooks/useCatchGame.js
 Find:
 
 ```js
-const ROUND_SECONDS = 45;
+const ROUND_SECONDS = 45
 ```
 
 Try changing it:
 
 ```js
-const ROUND_SECONDS = 30;
+const ROUND_SECONDS = 30
 ```
 
 Save the file and refresh the browser. Your round should now last 30 seconds.
@@ -373,19 +373,19 @@ src/hooks/useCatchGame.js
 Find:
 
 ```js
-const MAX_MISSES = 6;
+const MAX_MISSES = 6
 ```
 
 Try making the game easier:
 
 ```js
-const MAX_MISSES = 10;
+const MAX_MISSES = 10
 ```
 
 Try making the game harder:
 
 ```js
-const MAX_MISSES = 3;
+const MAX_MISSES = 3
 ```
 
 ## Customization 3: Make Targets Faster or Slower
@@ -454,7 +454,7 @@ src/hooks/useCatchGame.js
 Find this line:
 
 ```js
-score += 10 + Math.min(streak, 6) * 3;
+score += 10 + Math.min(streak, 6) * 3
 ```
 
 The player currently gets `10` points plus a streak bonus.
@@ -462,13 +462,13 @@ The player currently gets `10` points plus a streak bonus.
 Try a simple score:
 
 ```js
-score += 10;
+score += 10
 ```
 
 Try a bigger streak bonus:
 
 ```js
-score += 10 + Math.min(streak, 10) * 5;
+score += 10 + Math.min(streak, 10) * 5
 ```
 
 ## Customization 6: Change Target Colors
@@ -508,13 +508,13 @@ src/hooks/useCatchGame.js
 Find:
 
 ```js
-const TARGET_KINDS = ["mint", "amber", "coral", "violet"];
+const TARGET_KINDS = ['mint', 'amber', 'coral', 'violet']
 ```
 
 Add a new name:
 
 ```js
-const TARGET_KINDS = ["mint", "amber", "coral", "violet", "blue"];
+const TARGET_KINDS = ['mint', 'amber', 'coral', 'violet', 'blue']
 ```
 
 Then open:
@@ -564,7 +564,8 @@ Or change the puck colors:
 
 ```css
 background:
-  linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 38%), linear-gradient(135deg, #4d93ff, #f3a72e);
+  linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 38%),
+  linear-gradient(135deg, #4d93ff, #f3a72e);
 ```
 
 ## Customization 9: Change How the Puck Moves
