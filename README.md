@@ -1,686 +1,644 @@
-# Hand Puck
+# Hand Catch
 
-Hand Puck is a small React app where you use your webcam to track your hand.
-Your index finger moves a puck on the screen, and simple hand gestures change
-the state shown in the control panel.
+Hand Catch is a small webcam game made with React and MediaPipe hand tracking.
+Your index finger controls the puck. Catch the falling targets before they leave
+the stage.
 
-You can use this as a starting point for building your own webcam hand gesture
-experiments.
+This project started from the Hand Puck template, then adds a simple game loop,
+score, timer, falling targets, and a few easy places to customize the game.
 
-After you can run the app, read the sections `How to Add Your Own Gesture` and
-`Project Ideas`. They show you where to change the code and give you ideas for
-what to build next.
+## What You Are Building
 
-## What You Should Focus On
+This is not a normal keyboard or mouse game. The player controls the game with
+their hand in front of the webcam.
 
-The most important part of this project is the path from webcam input to visible
-interaction:
+The browser shows a live camera image. MediaPipe looks at that image and finds
+important points on the hand, called landmarks. The project uses the index
+finger landmark to move the puck around the game area.
 
-1. The webcam gives the browser a video frame.
-2. MediaPipe finds hand landmarks in that frame.
-3. `getHandGesture` turns those landmarks into simple gesture values.
-4. React updates the control panel.
-5. `movePuckWithGesture` changes what you see on the screen.
+The game then checks whether the puck touches a falling target. If it does, the
+player gets points. If the target falls past the bottom of the stage, it counts
+as a miss.
 
-As you experiment, focus on these ideas:
+The goal of the project is to understand how a webcam input can become an
+interactive game mechanic.
 
-- Landmarks are points on the hand with `x` and `y` values.
-- A gesture can start as one small true-or-false check.
-- The control panel helps you test your gesture before you add behavior.
-- React components should show the interface.
-- The custom hook should handle webcam and tracking logic.
-- Change one idea at a time, so you know what caused the result.
+## How the Project Works
 
-You do not need to understand every MediaPipe detail before you begin. Use
-MediaPipe as a library that gives you hand points, then write your own rules on
-top of those points.
+The project has three main parts:
 
-## What You Will Build With
+1. Hand tracking
+2. Game logic
+3. User interface
 
-This project uses a few libraries and tools.
+### 1. Hand Tracking
 
-`React` is used to build the user interface from components.
-
-`React DOM` connects the React app to the browser page.
-
-`Vite` runs the local development server and builds the project.
-
-`react-webcam` gives you a ready-made webcam component. This means you do not
-have to write the browser camera setup yourself.
-
-`@mediapipe/tasks-vision` finds hand landmarks in each webcam frame. A landmark
-is one tracked point on the hand, such as the wrist, thumb tip, or index finger
-tip.
-
-## Before You Start
-
-You need:
-
-- A GitHub account.
-- GitHub Desktop installed.
-- Visual Studio Code installed.
-- Node.js installed.
-- A browser with webcam support, for example Chrome, Edge, or Firefox.
-- Permission to use your webcam.
-
-Webcam access works on `localhost`. Do not open `index.html` directly by
-double-clicking it, because the browser will usually block camera access.
-
-## Install and Run the Project
-
-You will use this project as a GitHub template.
-
-The template repository is:
+Hand tracking happens in:
 
 ```text
-https://github.com/cederdorff/webcam-ui
+src/hooks/useHandTracking.js
+src/handTracking.js
+src/gestures.js
+```
+
+The webcam gives the browser a video frame. MediaPipe reads that frame and
+returns hand landmarks. A landmark is a point on the hand, such as the wrist,
+thumb tip, or index finger tip.
+
+The project uses the index finger tip to decide where the puck should move.
+
+### 2. Game Logic
+
+Game logic happens in:
+
+```text
+src/hooks/useCatchGame.js
+```
+
+This file controls the rules of the game:
+
+- how long a round lasts
+- how many misses are allowed
+- when new targets appear
+- how fast targets fall
+- when a target is caught
+- how many points the player gets
+
+This is the best file to edit first if you want to change how the game feels.
+
+### 3. User Interface
+
+The user interface happens mostly in:
+
+```text
+src/App.jsx
+src/components/TrackingStage.jsx
+src/components/ControlPanel.jsx
+src/App.css
+```
+
+These files decide what the player sees:
+
+- the camera stage
+- the puck
+- falling targets
+- score and time
+- buttons
+- colors and layout
+
+If you want to change how the game looks, start with `src/App.css`.
+
+## The Data Flow
+
+When the game is running, the project follows this flow:
+
+1. The webcam sends a video frame to the browser.
+2. MediaPipe finds the hand landmarks in that frame.
+3. `getHandGesture` turns landmarks into useful values.
+4. `movePuckWithGesture` moves the puck to the index finger position.
+5. `useCatchGame` moves the falling targets.
+6. `useCatchGame` checks if the puck touches a target.
+7. React updates the score, timer, and visible targets.
+
+This means the game is a loop. Every frame, the app looks at the hand, moves the
+puck, moves the targets, checks for collisions, and updates the screen.
+
+## Get the Project Running
+
+Start from this template repository:
+
+```text
+https://github.com/cederdorff/hand-catch-game
 ```
 
 ### 1. Create Your Own Copy
 
 Open the template repository in your browser:
 
-[github.com/cederdorff/webcam-ui](https://github.com/cederdorff/webcam-ui)
+[github.com/cederdorff/hand-catch-game](https://github.com/cederdorff/hand-catch-game)
 
 Click `Use this template`.
 
-Create a new repository on your own GitHub account. Give it a clear name, for
-example:
+Choose `Create a new repository`.
+
+Give your repository a clear name, for example:
 
 ```text
-webcam-gesture-project
+my-hand-catch-game
 ```
 
-Now you have your own copy of the project.
+Create the repository. Now you have your own copy of the project on your GitHub
+account.
+
+Do not work directly in the original template repository. Use your own copy.
 
 ### 2. Download Your Copy
 
 On your new GitHub repository page, click the green `Code` button.
 
-Choose `Open with GitHub Desktop`.
+If you use GitHub Desktop:
 
-GitHub Desktop will open and ask where you want to save the project on your
-computer.
+1. Choose `Open with GitHub Desktop`.
+2. Choose where to save the project on your computer.
+3. Click `Clone`.
+4. Click `Open in Visual Studio Code`.
 
-Choose a folder and click `Clone`.
+If you use the terminal instead, copy your own repository URL and run:
 
-You can also clone from inside GitHub Desktop by choosing
-`File` -> `Clone repository` and selecting your new repository.
+```bash
+git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY-NAME.git
+cd YOUR-REPOSITORY-NAME
+code .
+```
 
-### 3. Open the Project in VS Code
+Replace `YOUR-USERNAME` and `YOUR-REPOSITORY-NAME` with your own GitHub username
+and repository name.
 
-In GitHub Desktop, click `Open in Visual Studio Code`.
+### 3. Install the Project
 
-VS Code should now open your project folder.
+Open the project folder in VS Code.
 
-### 4. Open a Terminal in VS Code
+Open a terminal in VS Code:
 
-In VS Code, open a new terminal:
+```text
+Terminal -> New Terminal
+```
 
-`Terminal` -> `New Terminal`
-
-The terminal should open at the bottom of VS Code.
-
-### 5. Install the Project
-
-In the VS Code terminal, run:
+Install the project dependencies:
 
 ```bash
 npm install
 ```
 
-This downloads the libraries the project needs.
+This downloads the code libraries the project needs.
 
-### 6. Start the Development Server
+### 4. Start the Development Server
 
-In the same VS Code terminal, run:
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-The terminal will show a local address, usually:
+The terminal will show a local URL, usually:
 
 ```text
 http://localhost:5173/
 ```
 
-Open that address in your browser.
+Open that URL in your browser.
 
-### 7. Try the App
+If port `5173` is already being used, Vite may choose another port, such as
+`5174`. Use the URL shown in your own terminal.
 
-In the browser:
+## How to Play
 
 1. Click `Start camera`.
-2. Allow webcam permission when the browser asks.
+2. Allow camera access when the browser asks.
 3. Hold one hand in front of the camera.
-4. Move your index finger to move the puck.
-5. Touch your index finger and thumb together to trigger pinch mode.
+4. Click `Start round`.
+5. Move your index finger to move the puck.
+6. Catch the falling targets with the puck.
 
-If you change the code, the browser should update automatically. If it does not,
-refresh the page.
+The round lasts `45` seconds and ends early after `6` missed targets.
 
-## What You Should See
+You can also move the puck with your mouse or trackpad. This is useful when you
+want to test the game without using the camera.
 
-When you click `Start camera`, your browser may ask for camera permission.
-Choose `Allow`.
+## What to Notice While Playing
 
-![Browser camera permission dialog](./public/screenshots/camera-permission.png)
+Before you change the code, spend a minute testing the game and watching what
+changes on screen.
 
-After the camera starts, the status may say `Looking for hand`. This means the
-app is running, but MediaPipe has not found a hand yet.
+Look for these details:
 
-When MediaPipe finds your hand, you should see:
+- The puck follows your index finger.
+- The puck becomes larger when you pinch your thumb and index finger.
+- The status pill changes when a hand is detected.
+- The score changes when the puck catches a target.
+- The miss count changes when a target falls past the bottom.
+- The round ends when the timer reaches `0` or the miss limit is reached.
 
-- your webcam image,
-- dots and lines drawn on your hand,
-- the puck following your index finger,
-- the current gesture in the status pill,
-- live values in the control panel.
+These visible changes connect directly to the code. For example, if you change
+the target speed in `useCatchGame.js`, you should immediately see targets fall
+faster or slower in the browser.
 
-If you point one finger upward, the gesture should change to `Pointing up`. If
-you touch your thumb and index finger together, the pinch value should change to
-`Active`.
-
-![Hand tracking with pointing up detected](./public/screenshots/pointing-up.png)
-
-The puck follows your index finger. When you move your hand, the puck should move
-with it.
-
-![The puck following the index finger](./public/screenshots/tracking-puck.png)
-
-## Project Structure
-
-```text
-src/
-  App.jsx                         Puts the page together.
-  components/
-    TrackingStage.jsx             Shows the webcam, canvas, and puck.
-    ControlPanel.jsx              Shows hand, gesture, confidence, and pinch state.
-    StatusPill.jsx                Shows the current tracking status.
-  hooks/
-    useHandTracking.js            Starts/stops tracking and reads webcam frames.
-  gestures.js                     Your main playground for creating gestures.
-  handTracking.js                 MediaPipe setup and hand drawing helpers.
-  App.css                         Styling for the app.
-  index.css                       Global page styling.
-  main.jsx                        Starts React.
-```
-
-A good reading order is:
-
-1. `src/App.jsx`
-2. `src/components/TrackingStage.jsx`
-3. `src/components/ControlPanel.jsx`
-4. `src/hooks/useHandTracking.js`
-5. `src/gestures.js`
-6. `src/handTracking.js`
-
-## React Components
-
-### `App.jsx`
-
-`App` is the main component.
-
-It does not do the hand tracking itself. Instead, it uses the `useHandTracking`
-hook and passes values into the UI components.
-
-It renders:
-
-- `StatusPill`
-- `TrackingStage`
-- `ControlPanel`
-
-### `TrackingStage.jsx`
-
-`TrackingStage` is the visual webcam area.
-
-It contains:
-
-- the `Webcam` component from `react-webcam`,
-- the `canvas` where hand landmarks are drawn,
-- the puck that follows your hand,
-- the `Start camera` button overlay.
-
-This is the component to change if you want to add more objects to the webcam
-area.
-
-### `ControlPanel.jsx`
-
-`ControlPanel` shows useful live data:
-
-- which hand is detected,
-- which gesture is active,
-- tracking confidence,
-- whether pinch is active.
-
-This is the component to change if you want to show more gesture data.
-
-### `StatusPill.jsx`
-
-`StatusPill` shows the current app status, for example:
-
-- `Ready`
-- `Loading model`
-- `Looking for hand`
-- `Pinch active`
-- `Camera blocked`
-
-## The Custom Hook
-
-### `useHandTracking.js`
-
-`useHandTracking` is a custom React hook.
-
-It keeps the camera and tracking logic out of the UI components. This makes the
-components easier to read.
-
-The hook is responsible for:
-
-- loading the MediaPipe hand model,
-- starting and stopping tracking,
-- reading each webcam frame,
-- asking MediaPipe to detect a hand,
-- calling `getHandGesture`,
-- moving the puck,
-- updating React state for the control panel.
-
-The most important function in this file is `runFrameLoop`.
-
-That function runs again and again with `requestAnimationFrame`.
-
-Each time it runs, it:
-
-1. Gets the current webcam video frame.
-2. Sends the frame to MediaPipe.
-3. Gets the hand landmarks.
-4. Sends the landmarks to `gestures.js`.
-5. Updates the UI.
-
-## The Gesture Playground
-
-### `gestures.js`
-
-This is the best file to start changing.
-
-It has two main functions:
-
-```js
-getHandGesture(landmarks);
-movePuckWithGesture(gesture, puck);
-```
-
-`getHandGesture` reads the hand landmarks and decides which gesture is active.
-
-`movePuckWithGesture` uses the gesture data to move the puck on the screen.
-
-Right now, the project detects:
-
-- `Pinch`
-- `Open hand`
-- `Pointing up`
-- `Tracking`
-
-The control panel shows the current gesture, so you can quickly test whether
-your changes work.
-
-## MediaPipe Helpers
-
-### `handTracking.js`
-
-This file hides the MediaPipe setup details.
-
-It contains:
-
-- the webcam video constraints,
-- the default tracking state,
-- the MediaPipe model loading code,
-- canvas resize and clear helpers,
-- hand landmark drawing code.
-
-You usually do not need to edit this file when creating a new gesture. Start in
-`gestures.js` instead.
-
-## Hand Landmarks
-
-MediaPipe gives you a list of hand points called landmarks.
-
-Use this picture when you choose which landmarks you want to compare:
-
-![MediaPipe hand landmark numbers](./public/hand-landmarks.svg)
-
-The red dots are the landmarks. The green lines show how the points are connected
-on the hand.
-
-Each landmark has a number. In code, you get a landmark by using that number:
-
-```js
-const wrist = landmarks[0];
-const thumbTip = landmarks[4];
-const indexTip = landmarks[8];
-```
-
-Useful landmark numbers:
-
-```text
-0   wrist
-4   thumb tip
-8   index finger tip
-12  middle finger tip
-16  ring finger tip
-20  pinky tip
-```
-
-Each landmark has an `x` and `y` value between `0` and `1`.
-
-For example:
-
-```js
-const indexTip = landmarks[8];
-const thumbTip = landmarks[4];
-```
-
-You can read that example like this:
-
-- `landmarks[8]` means the index finger tip.
-- `landmarks[4]` means the thumb tip.
-- Comparing those two points is how you can detect a pinch.
-
-In `gestures.js`, these numbers are given readable names:
-
-```js
-const LANDMARK = {
-  WRIST: 0,
-  THUMB_TIP: 4,
-  INDEX_TIP: 8
-};
-```
-
-Using names like `INDEX_TIP` is easier to read than using numbers everywhere.
-
-## How to Add Your Own Gesture
-
-Open `src/gestures.js`.
-
-Before you write code, describe your gesture in one sentence:
-
-```text
-The gesture is active when ...
-```
-
-For example:
-
-```text
-The gesture is active when the index fingertip is left of the wrist.
-```
-
-You will usually work in three steps:
-
-1. Choose which landmarks you need.
-2. Create a boolean variable that checks if the gesture is happening.
-3. Show the gesture name in the control panel.
-
-### Example: Add `Pointing left`
-
-First, look inside `getHandGesture`.
-
-You already have access to useful points:
-
-```js
-const wrist = landmarks[LANDMARK.WRIST];
-const indexTip = landmarks[LANDMARK.INDEX_TIP];
-```
-
-The hand landmarks use values between `0` and `1`.
-
-For `x`:
-
-- smaller values are more to the left,
-- larger values are more to the right.
-
-For `y`:
-
-- smaller values are higher on the screen,
-- larger values are lower on the screen.
-
-The starter project does not detect `Pointing left` yet. That makes it a good
-simple gesture to add yourself.
-
-To add `Pointing left`, compare the index fingertip with the wrist:
-
-```js
-const isPointingLeft = indexTip.x < wrist.x;
-```
-
-This means: the index fingertip is further left than the wrist.
-If the direction feels reversed in your webcam preview, change `<` to `>`.
-
-Next, include the new value in the object that is returned from
-`getHandGesture`:
-
-```js
-return {
-  grip,
-  indexTip,
-  isOpenHand: openFingerCount >= 4,
-  isPinching,
-  isPointingLeft,
-  isPointingUp,
-  name: getGestureName({
-    isPinching,
-    isPointingLeft,
-    isPointingUp,
-    openFingerCount
-  }),
-  rotation: clamp((middleBase.x - wrist.x) * -115, -34, 34)
-};
-```
-
-Then update `getGestureName` so it can return your new gesture name:
-
-```js
-function getGestureName({ isPinching, isPointingLeft, isPointingUp, openFingerCount }) {
-  if (isPinching) {
-    return "Pinch";
-  }
-
-  if (isPointingLeft) {
-    return "Pointing left";
-  }
-
-  if (openFingerCount >= 4) {
-    return "Open hand";
-  }
-
-  if (isPointingUp) {
-    return "Pointing up";
-  }
-
-  return "Tracking";
-}
-```
-
-Now run the app and check the `Gesture` field in the control panel.
-
-### Make the Gesture Do Something
-
-After your gesture is detected, you can use it in `movePuckWithGesture`.
-
-For example, you can make the puck larger when pointing left:
-
-```js
-const scale = gesture.isPointingLeft ? 1.6 : 0.96 + gesture.grip * 0.42;
-
-puck.style.setProperty("--scale", String(scale));
-```
-
-You can also use gestures in React components. For example, if you add a new
-value to the gesture object, you can show it in `ControlPanel.jsx`.
-
-### Tips for Making Gestures
-
-- Start with one simple comparison.
-- Test your gesture in the control panel before adding more behavior.
-- Use landmark names like `INDEX_TIP` instead of raw numbers.
-- If a gesture is too sensitive, change the threshold value.
-- Good gestures usually compare two points, or measure the distance between two
-  points.
-
-## Gesture Ideas
-
-### Pinch
-
-Compare the thumb tip and index finger tip.
-
-```js
-const distance = Math.hypot(indexTip.x - thumbTip.x, indexTip.y - thumbTip.y);
-const isPinching = distance < 0.06;
-```
-
-### Pointing Up
-
-Compare the index fingertip with the wrist.
-
-```js
-const isPointingUp = indexTip.y < wrist.y;
-```
-
-Smaller `y` means higher on the screen.
-
-### Open Hand
-
-Check whether several fingertips are higher than their base joints.
-
-```js
-const indexIsOpen = landmarks[8].y < landmarks[5].y;
-const middleIsOpen = landmarks[12].y < landmarks[9].y;
-const ringIsOpen = landmarks[16].y < landmarks[13].y;
-const pinkyIsOpen = landmarks[20].y < landmarks[17].y;
-```
-
-### Swipe
-
-Store the previous index finger position, then compare it with the new one.
-
-```js
-const movedRight = currentIndexX - previousIndexX > 0.1;
-```
-
-This is a good next challenge because it introduces memory over time.
-
-## Project Ideas
-
-Here are some ideas you can build from this starter project.
-
-Start small. First make the app detect your gesture. Then make the gesture do
-something visible on the screen.
-
-### 1. Change the Puck Color When You Pinch
-
-Use `gesture.isPinching`.
-
-You can update a CSS variable or add an attribute to the puck in
-`movePuckWithGesture`.
-
-Try changing the puck color only while the pinch is active.
-
-### 2. Make a Sound When a Pinch Starts
-
-Use the pinch gesture as a trigger.
-
-A good challenge is to play the sound only once when the pinch begins, not again
-and again every frame.
-
-Hint: you may need to remember whether the hand was already pinching in the
-previous frame.
-
-### 3. Count How Many Times You Pinch
-
-Create a pinch counter.
-
-You can show the counter in `ControlPanel.jsx`.
-
-Hint: just like with sound, count only when the pinch changes from inactive to
-active.
-
-### 4. Control an Object With a Different Finger
-
-Right now the puck follows the index finger tip:
-
-```js
-gesture.indexTip;
-```
-
-Try using the middle finger tip instead.
-
-You will need landmark `12`, which is `MIDDLE_FINGER_TIP`.
-
-### 5. Pause the Puck With a Gesture
-
-Create a gesture such as `Open hand`.
-
-When that gesture is active, stop updating the puck position.
-
-Hint: `movePuckWithGesture` is the place where the puck position is changed.
-
-### 6. Create a Gesture-Controlled Drawing App
-
-Instead of moving a puck, draw on the canvas.
-
-For example:
-
-- move your finger to choose where to draw,
-- pinch to draw,
-- open your hand to stop drawing.
-
-This is a bigger project because you need to remember previous positions.
-
-### 7. Create a Simple Collection Game
-
-Place objects on the screen and collect them with your hand.
-
-For example:
-
-- move the puck with your index finger,
-- collect a target when the puck touches it,
-- increase the score,
-- spawn a new target.
-
-You can start with one target before adding more.
-
-### 8. Show More Gesture Data in the Control Panel
-
-Add a new value to the object returned from `getHandGesture`.
-
-Then show that value in `ControlPanel.jsx`.
-
-For example, you could show:
-
-- open finger count,
-- pinch distance,
-- whether your new gesture is active,
-- whether the hand is above or below the middle of the screen.
-
-## Troubleshooting
+## If Something Does Not Work
 
 If the camera does not start:
 
-- Make sure you opened the app from `localhost`, not by double-clicking
-  `index.html`.
-- Make sure the browser has permission to use the camera.
-- Close other apps that may already be using the webcam.
-- Try refreshing the page.
-- Try another browser.
+- Check that the browser is asking for camera permission.
+- Click `Allow`.
+- Make sure no other app is using the webcam.
+- Refresh the page and try again.
+- Make sure you opened the Vite URL, not `index.html`.
 
-If hand tracking feels slow:
+If the page does not update after you change code:
 
-- Use a well-lit room.
-- Keep one hand clearly visible.
-- Avoid busy backgrounds.
-- Move your hand a little slower.
+- Save the file you edited.
+- Refresh the browser.
+- Check the terminal for errors.
 
-If the app says `Camera blocked`:
+If the terminal shows an error:
 
-- Open the browser site settings.
-- Allow camera access for `localhost`.
-- Refresh the page.
+- Read the first error message.
+- Check the file name and line number.
+- Make sure brackets, commas, and quotes are still in the right places.
+
+## Important Files
+
+```text
+src/App.jsx
+```
+
+Puts the app together. This is where the page title, game stage, status pill,
+and control panel are connected.
+
+```text
+src/components/TrackingStage.jsx
+```
+
+Shows the webcam, puck, falling targets, start button, score/time HUD, and round
+overlay.
+
+```text
+src/components/ControlPanel.jsx
+```
+
+Shows the round stats and hand-tracking stats.
+
+```text
+src/hooks/useCatchGame.js
+```
+
+Runs the game. This file controls the timer, score, target spawning, speed,
+misses, and collision checks.
+
+```text
+src/hooks/useHandTracking.js
+```
+
+Starts and stops the webcam. It sends each video frame to MediaPipe and updates
+the puck when a hand is found.
+
+```text
+src/gestures.js
+```
+
+Turns hand landmarks into simple gesture values. This is where pinch, pointing,
+open hand, and puck movement are calculated.
+
+```text
+src/App.css
+```
+
+Controls the visual design: layout, colors, puck style, falling target style,
+buttons, and responsive design.
+
+## How to Make Changes Safely
+
+Change one thing at a time.
+
+After each change:
+
+1. Save the file.
+2. Check the browser.
+3. Make sure the game still starts.
+4. Make sure the thing you changed looks or behaves differently.
+
+If something breaks, the browser or terminal will usually tell you which file has
+the problem. Go back to the last thing you edited and check for missing commas,
+brackets, quotes, or semicolons.
+
+Good first changes are small number changes, such as:
+
+- round length
+- target speed
+- target size
+- score value
+- miss limit
+
+After that, try visual changes, such as colors, puck shape, and target styles.
+
+## Customization 1: Change the Round Length
+
+Open:
+
+```text
+src/hooks/useCatchGame.js
+```
+
+Find:
+
+```js
+const ROUND_SECONDS = 45
+```
+
+Try changing it:
+
+```js
+const ROUND_SECONDS = 30
+```
+
+Save the file and refresh the browser. Your round should now last 30 seconds.
+
+## Customization 2: Change the Number of Misses
+
+Open:
+
+```text
+src/hooks/useCatchGame.js
+```
+
+Find:
+
+```js
+const MAX_MISSES = 6
+```
+
+Try making the game easier:
+
+```js
+const MAX_MISSES = 10
+```
+
+Try making the game harder:
+
+```js
+const MAX_MISSES = 3
+```
+
+## Customization 3: Make Targets Faster or Slower
+
+Open:
+
+```text
+src/hooks/useCatchGame.js
+```
+
+Find this part inside `createCatchItem`:
+
+```js
+speed: randomBetween(0.18 + paceBoost, 0.28 + paceBoost),
+```
+
+For slower targets:
+
+```js
+speed: randomBetween(0.12 + paceBoost, 0.2 + paceBoost),
+```
+
+For faster targets:
+
+```js
+speed: randomBetween(0.28 + paceBoost, 0.42 + paceBoost),
+```
+
+Small numbers make the targets fall slowly. Larger numbers make the targets fall
+quickly.
+
+## Customization 4: Change the Target Size
+
+Open:
+
+```text
+src/hooks/useCatchGame.js
+```
+
+Find:
+
+```js
+size: randomBetween(34, 54),
+```
+
+Make targets larger:
+
+```js
+size: randomBetween(50, 80),
+```
+
+Make targets smaller:
+
+```js
+size: randomBetween(24, 40),
+```
+
+## Customization 5: Change the Score
+
+Open:
+
+```text
+src/hooks/useCatchGame.js
+```
+
+Find this line:
+
+```js
+score += 10 + Math.min(streak, 6) * 3
+```
+
+The player currently gets `10` points plus a streak bonus.
+
+Try a simple score:
+
+```js
+score += 10
+```
+
+Try a bigger streak bonus:
+
+```js
+score += 10 + Math.min(streak, 10) * 5
+```
+
+## Customization 6: Change Target Colors
+
+Open:
+
+```text
+src/App.css
+```
+
+Find the target color classes:
+
+```css
+.catch-target.is-mint {
+  background: linear-gradient(135deg, #9af6d8, #1fbba6 58%, #117f76);
+}
+```
+
+Change the color values to your own colors.
+
+You can also edit these classes:
+
+```css
+.catch-target.is-amber
+.catch-target.is-coral
+.catch-target.is-violet
+```
+
+## Customization 7: Add a New Target Type
+
+Open:
+
+```text
+src/hooks/useCatchGame.js
+```
+
+Find:
+
+```js
+const TARGET_KINDS = ['mint', 'amber', 'coral', 'violet']
+```
+
+Add a new name:
+
+```js
+const TARGET_KINDS = ['mint', 'amber', 'coral', 'violet', 'blue']
+```
+
+Then open:
+
+```text
+src/App.css
+```
+
+Add a matching CSS class:
+
+```css
+.catch-target.is-blue {
+  background: linear-gradient(135deg, #b9dcff, #4d93ff 58%, #2254a6);
+}
+```
+
+The name in `TARGET_KINDS` must match the name after `.is-` in the CSS.
+
+## Customization 8: Change the Puck
+
+Open:
+
+```text
+src/App.css
+```
+
+Find:
+
+```css
+.control-object {
+```
+
+Try changing:
+
+- `width`
+- `border-radius`
+- `background`
+- `box-shadow`
+
+For example, make the puck more square:
+
+```css
+border-radius: 14px;
+```
+
+Or change the puck colors:
+
+```css
+background:
+  linear-gradient(135deg, rgba(255, 255, 255, 0.72), transparent 38%),
+  linear-gradient(135deg, #4d93ff, #f3a72e);
+```
+
+## Customization 9: Change How the Puck Moves
+
+Open:
+
+```text
+src/gestures.js
+```
+
+Find this line inside `movePuckToPoint`:
+
+```js
+const nextX = currentX + (clamp(x, 0.03, 0.97) - currentX) * 0.26;
+```
+
+The number `0.26` controls how quickly the puck follows your hand.
+
+Try a slower puck:
+
+```js
+const nextX = currentX + (clamp(x, 0.03, 0.97) - currentX) * 0.12;
+const nextY = currentY + (clamp(y, 0.06, 0.94) - currentY) * 0.12;
+```
+
+Try a faster puck:
+
+```js
+const nextX = currentX + (clamp(x, 0.03, 0.97) - currentX) * 0.45;
+const nextY = currentY + (clamp(y, 0.06, 0.94) - currentY) * 0.45;
+```
+
+Make sure you change both `nextX` and `nextY`.
+
+## Customization 10: Change Gesture Rules
+
+Open:
+
+```text
+src/gestures.js
+```
+
+Find:
+
+```js
+const isPinching = grip > 0.6;
+```
+
+The number `0.6` is the pinch sensitivity.
+
+Make pinching easier:
+
+```js
+const isPinching = grip > 0.4;
+```
+
+Make pinching harder:
+
+```js
+const isPinching = grip > 0.8;
+```
+
+The current game does not require pinch to catch targets, but this value still
+changes the status panel and puck style. You could use it later to make a game
+where targets only count when the player pinches.
+
+## Challenge Ideas
+
+Try one or more of these after the basic customizations:
+
+- Add one target type that removes points.
+- Add one target type that gives bonus time.
+- Make the game harder every 10 seconds.
+- Add a new message when the round ends.
+- Change the game from catching falling targets to dodging falling targets.
+- Make the puck only catch targets while the player is pinching.
+- Add a new metric to the control panel.
+- Create your own theme with new colors and target shapes.
+
+## Before You Submit
+
+Run this command to check that the project can build:
+
+```bash
+npm run build
+```
+
+If the build works, your project is ready to share.
+
+Also test your game in the browser:
+
+- Can the camera start?
+- Can you start a round?
+- Do targets appear?
+- Does the score change when you catch targets?
+- Does the layout still look good on a smaller screen?
